@@ -1,9 +1,10 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import './Contact.css';
 import GithubIcon from '../components/GithubIcon';
 import LinkedinIcon from '../components/LinkedinIcon';
 import MailIcon from '../components/MailIcon';
 import { Link } from 'react-router-dom';
+import DrawingCanvas from '../components/DrawingCanvas';
 
 export default function Contact() {
   const [formData, setFormData] = useState({
@@ -13,6 +14,7 @@ export default function Contact() {
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [alert, setAlert] = useState({ show: false, message: '', type: '' });
+  const [isFlipped, setIsFlipped] = useState(false);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -56,13 +58,35 @@ export default function Contact() {
     }
   };
 
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setIsFlipped(true);
+    }, 800);
+    return () => clearTimeout(timer);
+  }, []);
 
 
   return (
     <main className="contact-page">
 
       <div className="contact-container">
-        <div className="album-flip-container flipped">
+        <button
+          className={`switch-side-button ${isFlipped ? 'on-back' : 'on-front'}`}
+          onClick={() => setIsFlipped(!isFlipped)}
+        >
+          SWITCH SIDE
+        </button>
+        <div className={`album-flip-container ${isFlipped ? 'flipped' : ''}`}>
+          {/* Album Front - Drawing Canvas & Link */}
+          <div className="album-side album-front">
+            <div className="canvas-area">
+              <DrawingCanvas onAlert={showAlert} />
+            </div>
+            <div className="board-link-area">
+              <Link to="/imageboard" className="view-board-button">View Community Board</Link>
+            </div>
+          </div>
+
           {/* Album Back (Contact Form) */}
           <div className="album-side album-back" onClick={(e) => e.stopPropagation()}>
             <div className="contact-header">
